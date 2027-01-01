@@ -10,7 +10,7 @@ fail() {
     exit 1
 }
 
-command -v jq >/dev/null 2>&1 || fail "jq is required"
+command -v python3 >/dev/null 2>&1 || fail "python3 is required"
 command -v curl >/dev/null 2>&1 || fail "curl is required"
 if command -v shasum >/dev/null 2>&1; then
     sha256_file() { shasum -a 256 "$1" | awk '{print $1}'; }
@@ -23,16 +23,30 @@ fi
 
 case "$(uname -s):$(uname -m)" in
     Darwin:arm64) target="aarch64-apple-darwin" ;;
+    Darwin:x86_64) target="x86_64-apple-darwin" ;;
     Linux:x86_64) target="x86_64-unknown-linux-gnu" ;;
     Linux:aarch64|Linux:arm64) target="aarch64-unknown-linux-gnu" ;;
     *) fail "unsupported development platform: $(uname -s) $(uname -m)" ;;
 esac
 
 read_manifest() {
-    jq -er --arg target "$target" ".targets[\$target].$1" "$manifest"
+    python3 -c '
+import json, sys
+manifest, target, key = sys.argv[1:4]
+value = json.load(open(manifest, encoding="utf-8"))["targets"][target][key]
+if not isinstance(value, str) or not value:
+    raise SystemExit(1)
+print(value)
+' "$manifest" "$target" "$1"
 }
 
-version=$(jq -er '.version' "$manifest")
+version=$(python3 -c '
+import json, sys
+value = json.load(open(sys.argv[1], encoding="utf-8"))["version"]
+if not isinstance(value, str) or not value:
+    raise SystemExit(1)
+print(value)
+' "$manifest")
 asset=$(read_manifest asset)
 download_url=$(read_manifest download_url)
 archive_sha256=$(read_manifest archive_sha256)

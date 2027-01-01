@@ -11,7 +11,11 @@ esac
 cd "$(dirname "$0")/.."
 
 if [ "$(uname -s)" = Darwin ]; then
-    export MACOSX_DEPLOYMENT_TARGET=15.0
+    if [ "$(uname -m)" = "x86_64" ]; then
+        export MACOSX_DEPLOYMENT_TARGET=${MACOSX_DEPLOYMENT_TARGET:-13.0}
+    else
+        export MACOSX_DEPLOYMENT_TARGET=${MACOSX_DEPLOYMENT_TARGET:-15.0}
+    fi
 fi
 rust_toolchain=$(./scripts/rust-toolchain.sh)
 if [ -n "$rust_toolchain" ]; then

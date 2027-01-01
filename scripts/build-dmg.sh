@@ -11,7 +11,13 @@ bundle="$dist_dir/Verge.app"
 [ -d "$bundle" ] || { echo 'Build Verge.app first.' >&2; exit 1; }
 
 # These are pure Python wheels. Cache them outside the application bundle.
-requirements="$script_dir/dmg-requirements.txt"
+# dmgbuild 2.x uses `diskutil image --plist`, which is unavailable on macOS 13.
+macos_major=$(/usr/bin/sw_vers -productVersion | /usr/bin/awk -F. '{ print $1 }')
+if [ "${macos_major:-0}" -lt 14 ]; then
+    requirements="$script_dir/dmg-requirements-legacy.txt"
+else
+    requirements="$script_dir/dmg-requirements.txt"
+fi
 deps="$repo_dir/.cache/dmgbuild/$(shasum -a 256 "$requirements" | awk '{print $1}')"
 
 try_python() {
@@ -47,7 +53,12 @@ fi
 staging=$(mktemp -d "$dist_dir/.verge-dmg.XXXXXX")
 trap 'rm -rf "$staging"' EXIT
 trap 'exit 1' HUP INT TERM
-name=Verge-macos-arm64.dmg
+arch_tag=${VERGE_ARCH_TAG:-$(uname -m)}
+case "$arch_tag" in
+    arm64|x86_64) ;;
+    *) echo "Unsupported macOS architecture: $arch_tag" >&2; exit 1 ;;
+esac
+name="Verge-macos-$arch_tag.dmg"
 PYTHONPATH="$deps" "$python" -B "$script_dir/dmg.py" "$bundle" "$staging/$name"
 mv "$staging/$name" "$dist_dir/$name"
 (cd "$dist_dir" && shasum -a 256 "$name" > "$name.sha256")

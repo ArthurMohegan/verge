@@ -22,7 +22,12 @@ case "$profile" in
     *) echo "VERGE_DEV_PROFILE must be dev or release" >&2; exit 1 ;;
 esac
 export VERGE_BUILD_CHANNEL=dev
-export MACOSX_DEPLOYMENT_TARGET=15.0
+case "$(uname -m)" in
+    x86_64) default_deployment_target=13.0 ;;
+    *) default_deployment_target=15.0 ;;
+esac
+deployment_target=${VERGE_MACOS_DEPLOYMENT_TARGET:-$default_deployment_target}
+export MACOSX_DEPLOYMENT_TARGET="$deployment_target"
 python3 "$script_dir/mihomo-release.py" check
 mihomo_bin=$("$script_dir/ensure-mihomo.sh")
 python3 "$script_dir/tap-release.py" check
@@ -33,7 +38,7 @@ if [ -n "$rust_toolchain" ]; then
 fi
 cd "$repo_dir"
 cargo build --manifest-path "$repo_dir/Cargo.toml" -p verge --bin verge-gpui --profile "$profile" --locked
-target_dir=$(cargo metadata --manifest-path "$repo_dir/Cargo.toml" --no-deps --format-version 1 | jq -r '.target_directory')
+target_dir=$(cargo metadata --manifest-path "$repo_dir/Cargo.toml" --no-deps --format-version 1 | python3 -c 'import json, sys; print(json.load(sys.stdin)["target_directory"])')
 
 # Assemble and verify the replacement before asking the old Dev daemon to quit.
 mkdir -p "$repo_dir/dist"
@@ -53,6 +58,7 @@ if [ -n "$tapd_bin" ]; then
 fi
 cp "$repo_dir/assets/icons/dev.icns" "$contents/Resources/AppIcon.icns"
 cp "$repo_dir/apps/verge/macos/Info.plist" "$contents/Info.plist"
+/usr/libexec/PlistBuddy -c "Set :LSMinimumSystemVersion $deployment_target" "$contents/Info.plist"
 /usr/libexec/PlistBuddy -c 'Set :CFBundleIdentifier com.zzzgydi.verge.dev' "$contents/Info.plist"
 /usr/libexec/PlistBuddy -c 'Set :CFBundleName Verge Dev' "$contents/Info.plist"
 /usr/libexec/PlistBuddy -c 'Set :CFBundleDisplayName Verge Dev' "$contents/Info.plist"

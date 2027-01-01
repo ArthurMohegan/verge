@@ -2,7 +2,12 @@
 set -euo pipefail
 
 root_dir="$(cd "$(dirname "$0")/.." && pwd)"
-export MACOSX_DEPLOYMENT_TARGET=15.0
+if [ "$(uname -s)" = "Darwin" ]; then
+  case "$(uname -m)" in
+    x86_64) export MACOSX_DEPLOYMENT_TARGET="${MACOSX_DEPLOYMENT_TARGET:-13.0}" ;;
+    *) export MACOSX_DEPLOYMENT_TARGET="${MACOSX_DEPLOYMENT_TARGET:-15.0}" ;;
+  esac
+fi
 
 rust_toolchain="$("$root_dir/scripts/rust-toolchain.sh")"
 if [ -n "$rust_toolchain" ]; then

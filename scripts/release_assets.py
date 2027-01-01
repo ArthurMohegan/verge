@@ -15,6 +15,8 @@ ARCHES = ("x86_64", "arm64")
 CORE = (
     "Verge-macos-arm64.dmg",
     "Verge-macos-arm64.zip",
+    "Verge-macos-x86_64.dmg",
+    "Verge-macos-x86_64.zip",
     *(f"Verge-windows-{arch}{suffix}" for arch in ARCHES for suffix in (".zip", "-setup.exe")),
     *(f"Verge-linux-{arch}.tar.gz" for arch in ARCHES),
 )

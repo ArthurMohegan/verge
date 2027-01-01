@@ -9,6 +9,12 @@
       "archive_sha256": "49ef7ee8877093f645c1c3b233af7846411591fca2c02c95e9626ae558536acb",
       "executable_sha256": "ab7097e9c93227b6f60db8640b3a5057d87e6120ccaaced8f3a4f2381569618d"
     },
+    "x86_64-apple-darwin": {
+      "asset": "mihomo-darwin-amd64-v1.19.36.gz",
+      "download_url": "https://github.com/MetaCubeX/mihomo/releases/download/v1.19.36/mihomo-darwin-amd64-v1.19.36.gz",
+      "archive_sha256": "d6a4947b68651be583b503eac1e7bd1f5e3e735e338c373738c6673a423cac95",
+      "executable_sha256": "a4b9f3608978cf383ec40ab542ffc0112e44e8ecf00ae7c61f57801040449506"
+    },
     "x86_64-unknown-linux-gnu": {
       "asset": "mihomo-linux-amd64-v1.19.36.gz",
       "download_url": "https://github.com/MetaCubeX/mihomo/releases/download/v1.19.36/mihomo-linux-amd64-v1.19.36.gz",

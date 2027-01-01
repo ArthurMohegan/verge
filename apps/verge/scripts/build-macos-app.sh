@@ -6,25 +6,37 @@ app_dir=$(CDPATH= cd -- "$script_dir/.." && pwd)
 repo_dir=$(CDPATH= cd -- "$app_dir/../.." && pwd)
 dist_dir=${VERGE_DIST_DIR:-"$repo_dir/dist"}
 target_arch=$(uname -m)
-export MACOSX_DEPLOYMENT_TARGET=15.0
+case "$target_arch" in
+    arm64)
+        rust_target=aarch64-apple-darwin
+        tap_platform=darwin-arm64
+        default_deployment_target=15.0
+        ;;
+    x86_64)
+        rust_target=x86_64-apple-darwin
+        tap_platform=darwin-amd64
+        default_deployment_target=13.0
+        ;;
+    *)
+        echo "macOS packaging supports arm64 and x86_64 only; found $target_arch" >&2
+        exit 1
+        ;;
+esac
+deployment_target=${VERGE_MACOS_DEPLOYMENT_TARGET:-$default_deployment_target}
+export MACOSX_DEPLOYMENT_TARGET="$deployment_target"
 
 case "$dist_dir" in
     /*) ;;
     *) echo "VERGE_DIST_DIR must be an absolute path" >&2; exit 1 ;;
 esac
 
-if [ "$target_arch" != "arm64" ]; then
-    echo "macOS packaging currently supports Apple Silicon (arm64) only; found $target_arch" >&2
-    exit 1
-fi
-
 python3 "$repo_dir/scripts/mihomo-release.py" check
 mihomo_bin=$("$repo_dir/scripts/ensure-mihomo.sh")
 python3 "$repo_dir/scripts/tap-release.py" check
-tapd_bin=$("$repo_dir/scripts/ensure-tapd.sh" --platform darwin-arm64)
+tapd_bin=$("$repo_dir/scripts/ensure-tapd.sh" --platform "$tap_platform")
 
 manifest="$repo_dir/assets/mihomo/manifest.json"
-expected=$(/usr/bin/plutil -extract targets.aarch64-apple-darwin.executable_sha256 raw "$manifest")
+expected=$(/usr/bin/plutil -extract "targets.$rust_target.executable_sha256" raw "$manifest")
 actual=$(/usr/bin/shasum -a 256 "$mihomo_bin" | /usr/bin/awk '{print $1}')
 if [ "$actual" != "$expected" ]; then
     echo "Mihomo executable SHA-256 does not match the pinned manifest" >&2
@@ -39,7 +51,7 @@ fi
 VERGE_BUILD_CHANNEL=stable cargo build --manifest-path "$repo_dir/Cargo.toml" -p verge --bin verge-gpui --release --locked
 cargo build --manifest-path "$repo_dir/Cargo.toml" -p verge-helper --release --locked
 # Resolve Cargo's actual output directory, including CARGO_TARGET_DIR overrides.
-target_dir=$(cargo metadata --manifest-path "$repo_dir/Cargo.toml" --no-deps --format-version 1 | jq -r '.target_directory')
+target_dir=$(cargo metadata --manifest-path "$repo_dir/Cargo.toml" --no-deps --format-version 1 | python3 -c 'import json, sys; print(json.load(sys.stdin)["target_directory"])')
 
 bundle="$dist_dir/Verge.app"
 contents="$bundle/Contents"
@@ -66,6 +78,7 @@ fi
 # Cargo.toml is the source of truth for the version; write it into Info.plist for in-app updates.
 version=$(/usr/bin/sed -n 's/^version = "\(.*\)"/\1/p' "$app_dir/Cargo.toml" | /usr/bin/head -1)
 python3 "$repo_dir/scripts/set-bundle-version.py" "$contents/Info.plist" "$version"
+/usr/libexec/PlistBuddy -c "Set :LSMinimumSystemVersion $deployment_target" "$contents/Info.plist"
 
 signing_identity=${VERGE_CODESIGN_IDENTITY:--}
 # Strip only the bundled Rust binaries; preserve Cargo outputs for profiling.
@@ -81,29 +94,35 @@ fi
 /usr/bin/codesign --verify --deep --strict --verbose=2 "$bundle"
 
 bundle_min=$(/usr/bin/plutil -extract LSMinimumSystemVersion raw "$contents/Info.plist")
-if [ "$bundle_min" != "15.0" ]; then
+if [ "$bundle_min" != "$deployment_target" ]; then
     echo "Unexpected application minimum macOS version: $bundle_min" >&2
     exit 1
 fi
 for binary in "$contents/MacOS/verge-gpui" "$contents/Resources/helper/verge-helper"; do
+    archs=$(/usr/bin/lipo -archs "$binary")
+    if [ "$archs" != "$target_arch" ]; then
+        echo "Unexpected architecture for $binary: $archs" >&2
+        exit 1
+    fi
     minimum=$(xcrun vtool -show-build "$binary" | /usr/bin/awk '/ minos / { print $2; exit }')
-    if [ "$minimum" != "15.0" ]; then
+    if [ "$minimum" != "$deployment_target" ]; then
         echo "Unsupported deployment target for $binary: ${minimum:-unknown}" >&2
         exit 1
     fi
 done
-minimum=$(xcrun vtool -show-build "$contents/Resources/bin/verge-mihomo" | /usr/bin/awk '/ minos / { print $2; exit }')
-if [ -z "$minimum" ] || ! /usr/bin/awk -v min="$minimum" 'BEGIN { exit !(min + 0 <= 15.0) }'; then
-    echo "Unsupported deployment target for Mihomo: ${minimum:-unknown}" >&2
-    exit 1
-fi
-if [ -f "$contents/Resources/bin/verge-tapd" ]; then
-    minimum=$(xcrun vtool -show-build "$contents/Resources/bin/verge-tapd" | /usr/bin/awk '/ minos / { print $2; exit }')
-    if [ -z "$minimum" ] || ! /usr/bin/awk -v min="$minimum" 'BEGIN { exit !(min + 0 <= 15.0) }'; then
-        echo "Unsupported deployment target for verge-tapd: ${minimum:-unknown}" >&2
+for binary in "$contents/Resources/bin/verge-mihomo" "$contents/Resources/bin/verge-tapd"; do
+    [ -f "$binary" ] || continue
+    archs=$(/usr/bin/lipo -archs "$binary")
+    if [ "$archs" != "$target_arch" ]; then
+        echo "Unexpected architecture for $binary: $archs" >&2
         exit 1
     fi
-fi
+    minimum=$(xcrun vtool -show-build "$binary" | /usr/bin/awk '/ minos / { print $2; exit }')
+    if [ -z "$minimum" ] || ! /usr/bin/awk -v min="$minimum" -v target="$deployment_target" 'BEGIN { exit !(min + 0 <= target + 0) }'; then
+        echo "Unsupported deployment target for $binary: ${minimum:-unknown}" >&2
+        exit 1
+    fi
+done
 
 actual=$(/usr/bin/shasum -a 256 "$contents/Resources/bin/verge-mihomo" | /usr/bin/awk '{print $1}')
 if [ "$actual" != "$expected" ]; then
@@ -111,11 +130,11 @@ if [ "$actual" != "$expected" ]; then
     exit 1
 fi
 
-archive="$dist_dir/Verge-macos-arm64.zip"
+archive="$dist_dir/Verge-macos-$target_arch.zip"
 /bin/rm -f "$archive"
 /usr/bin/ditto -c -k --sequesterRsrc --keepParent "$bundle" "$archive"
-(cd "$dist_dir" && /usr/bin/shasum -a 256 Verge-macos-arm64.zip > Verge-macos-arm64.zip.sha256)
+(cd "$dist_dir" && /usr/bin/shasum -a 256 "Verge-macos-$target_arch.zip" > "Verge-macos-$target_arch.zip.sha256")
 
 echo "$bundle"
 echo "$archive"
-VERGE_DIST_DIR="$dist_dir" "$repo_dir/scripts/build-dmg.sh"
+VERGE_DIST_DIR="$dist_dir" VERGE_ARCH_TAG="$target_arch" "$repo_dir/scripts/build-dmg.sh"

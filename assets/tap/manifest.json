@@ -9,6 +9,12 @@
       "archive_sha256": "3fc35117f1e3e6a056bb3467b2f13437b3714fdb3b5e8fc4f85342d6a37979fe",
       "executable_sha256": "1a5f67d650a6bee40a40ed1768548be872636bdf2fc6edacaddb53ff12db93f4"
     },
+    "x86_64-apple-darwin": {
+      "asset": "verge-tapd-0.1.0-darwin-amd64.tar.gz",
+      "download_url": "https://github.com/zzzgydi/verge-tap/releases/download/v0.1.0/verge-tapd-0.1.0-darwin-amd64.tar.gz",
+      "archive_sha256": "3750edd3d5ab74e9e134d23acd1cd0fadb7257facdaecaad9003d3e2a0927323",
+      "executable_sha256": "6828e08cf6594343ae5c9ea0178bf7bf7107241fefb1063c179f28fabdd94f7a"
+    },
     "x86_64-unknown-linux-gnu": {
       "asset": "verge-tapd-0.1.0-linux-amd64.tar.gz",
       "download_url": "https://github.com/zzzgydi/verge-tap/releases/download/v0.1.0/verge-tapd-0.1.0-linux-amd64.tar.gz",

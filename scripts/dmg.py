@@ -1,6 +1,7 @@
 """Build and check a Finder-ready Verge installer without a graphical session."""
 
 from pathlib import Path
+import platform
 import subprocess
 import sys
 
@@ -11,6 +12,10 @@ from mac_alias import Alias
 ASSETS = Path(__file__).resolve().parents[1] / "assets"
 BACKGROUND = ASSETS / "dmg/background.png"
 ICONS = {"Verge.app": (170, 185), "Applications": (470, 185)}
+
+# `diskutil image ... --plist` (used by dmgbuild 2.x) is only available on
+# macOS 14+. Older systems use hdiutil with the legacy dmgbuild 1.x wheels.
+LEGACY_DISKUTIL = int((platform.mac_ver()[0] or "0").split(".")[0]) < 14
 
 
 def verify_layout(volume):
@@ -50,14 +55,21 @@ def build(bundle, image):
     subprocess.run(["hdiutil", "verify", image], check=True)
     volume = image.parent / "mounted"
     volume.mkdir()
-    subprocess.run(["diskutil", "image", "attach", "--readOnly", "--nobrowse",
-                    "--mountPoint", volume, image], check=True)
+    if LEGACY_DISKUTIL:
+        subprocess.run(["hdiutil", "attach", "-readonly", "-nobrowse",
+                        "-mountpoint", volume, image], check=True)
+    else:
+        subprocess.run(["diskutil", "image", "attach", "--readOnly", "--nobrowse",
+                        "--mountPoint", volume, image], check=True)
     try:
         verify_layout(volume)
         subprocess.run(["codesign", "--verify", "--deep", "--strict", volume / "Verge.app"], check=True)
         subprocess.run(["diff", "-qr", bundle, volume / "Verge.app"], check=True)
     finally:
-        subprocess.run(["diskutil", "eject", volume], check=True)
+        if LEGACY_DISKUTIL:
+            subprocess.run(["hdiutil", "detach", volume], check=True)
+        else:
+            subprocess.run(["diskutil", "eject", volume], check=True)
 
 
 if __name__ == "__main__":
