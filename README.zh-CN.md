@@ -12,7 +12,7 @@
 
 [官网](https://useverge.app/) · [使用文档](https://useverge.app/docs/) · [下载发布版](https://github.com/zzzgydi/verge/releases) · [安全策略](SECURITY.md) · [English](README.md)
 
-[![Platform](https://img.shields.io/badge/macOS-15%2B%20Apple%20Silicon-black?logo=apple)](https://github.com/zzzgydi/verge/releases)
+[![Platform](https://img.shields.io/badge/macOS-15%2B%20Apple%20Silicon%20%7C%2013%2B%20Intel-black?logo=apple)](https://github.com/zzzgydi/verge/releases)
 [![Cross-Platform](https://img.shields.io/badge/Linux%20%7C%20Windows-x64%20%7C%20ARM64-4b5563)](https://github.com/zzzgydi/verge/releases)
 [![Core](https://img.shields.io/badge/Mihomo-1.19.36-6366f1)](assets/mihomo/manifest.json)
 [![License](https://img.shields.io/badge/License-GPL--3.0--or--later-blue.svg)](LICENSE)
@@ -43,9 +43,9 @@
 
 当前 Windows 版本尚未使用 Authenticode 签名。安装前请阅读[代码签名政策（Code signing policy）](docs/code-signing.zh-CN.md)和[桌面客户端隐私政策](docs/desktop-privacy.zh-CN.md)。
 
-### macOS（主力支持 — Apple Silicon，macOS 15+）
+### macOS（主力支持 — Apple Silicon 需 macOS 15+，Intel 需 macOS 13+）
 
-前往 [GitHub Releases](https://github.com/zzzgydi/verge/releases) 下载 `Verge-macos-arm64.dmg`，将 **Verge.app** 拖入 `/Applications` 后启动。
+前往 [GitHub Releases](https://github.com/zzzgydi/verge/releases) 下载 `Verge-macos-arm64.dmg`（Apple Silicon）或 `Verge-macos-x86_64.dmg`（Intel），将 **Verge.app** 拖入 `/Applications` 后启动。
 
 > 如需自行编译，请参见[从源码构建](https://useverge.app/docs/build/)（`make release`）。
 

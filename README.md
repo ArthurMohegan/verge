@@ -12,7 +12,7 @@ Built with Rust, GPUI, and Mihomo — with Light & Dark themes and English & Sim
 
 [Website](https://useverge.app/en/) · [Documentation](https://useverge.app/en/docs/) · [Releases](https://github.com/zzzgydi/verge/releases) · [Security](SECURITY.md) · [简体中文](README.zh-CN.md)
 
-[![Platform](https://img.shields.io/badge/macOS-15%2B%20Apple%20Silicon-black?logo=apple)](https://github.com/zzzgydi/verge/releases)
+[![Platform](https://img.shields.io/badge/macOS-15%2B%20Apple%20Silicon%20%7C%2013%2B%20Intel-black?logo=apple)](https://github.com/zzzgydi/verge/releases)
 [![Cross-Platform](https://img.shields.io/badge/Linux%20%7C%20Windows-x64%20%7C%20ARM64-4b5563)](https://github.com/zzzgydi/verge/releases)
 [![Core](https://img.shields.io/badge/Mihomo-1.19.36-6366f1)](assets/mihomo/manifest.json)
 [![License](https://img.shields.io/badge/License-GPL--3.0--or--later-blue.svg)](LICENSE)
@@ -43,9 +43,9 @@ Built with Rust, GPUI, and Mihomo — with Light & Dark themes and English & Sim
 
 Windows builds currently ship without Authenticode signatures. Before installing, read the [Code signing policy](docs/code-signing.md) and [Desktop privacy policy](docs/desktop-privacy.md).
 
-### macOS (Primary — Apple Silicon, macOS 15+)
+### macOS (Primary — Apple Silicon macOS 15+ or Intel macOS 13+)
 
-Download `Verge-macos-arm64.dmg` from [GitHub Releases](https://github.com/zzzgydi/verge/releases), drag **Verge.app** into `/Applications`, and launch it.
+Download `Verge-macos-arm64.dmg` for Apple Silicon or `Verge-macos-x86_64.dmg` for Intel from [GitHub Releases](https://github.com/zzzgydi/verge/releases), drag **Verge.app** into `/Applications`, and launch it.
 
 > To build Verge yourself, see [Build from Source](https://useverge.app/en/docs/build/) (`make release`).
 
