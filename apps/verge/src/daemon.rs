@@ -8045,6 +8045,10 @@ pub(crate) fn sidecar_target() -> Result<&'static str, AppError> {
     {
         Ok("aarch64-apple-darwin")
     }
+    #[cfg(all(target_os = "macos", target_arch = "x86_64"))]
+    {
+        Ok("x86_64-apple-darwin")
+    }
     #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
     {
         Ok("x86_64-unknown-linux-gnu")
@@ -8063,6 +8067,7 @@ pub(crate) fn sidecar_target() -> Result<&'static str, AppError> {
     }
     #[cfg(not(any(
         all(target_os = "macos", target_arch = "aarch64"),
+        all(target_os = "macos", target_arch = "x86_64"),
         all(target_os = "linux", target_arch = "x86_64"),
         all(target_os = "linux", target_arch = "aarch64"),
         all(target_os = "windows", target_arch = "x86_64"),
