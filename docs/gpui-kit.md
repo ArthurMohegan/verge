@@ -85,10 +85,12 @@ macOS 15+ for development, and `gpui 0.3.0` / `gpui-macros 0.3.0` require Rust
 `1.100.1` (`>= 1.100` for `DropGuard` and `str::trim_prefix`). The repository's
 `rust-toolchain.toml` pins bare `cargo` invocations to `stable`, and workspace
 scripts resolve installed `1.100.1` or `stable` (`>= 1.100`) via
-`scripts/rust-toolchain.sh`. The application bundle also requires macOS 15.0;
-both build scripts set `MACOSX_DEPLOYMENT_TARGET=15.0`. The prebuilt Mihomo
-executable may carry an older Mach-O minimum; the application bundle requires
-macOS 15.0.
+`scripts/rust-toolchain.sh`. The Apple Silicon application bundle requires
+macOS 15.0 and the Intel bundle requires macOS 13.0; the build scripts default
+`MACOSX_DEPLOYMENT_TARGET` to `15.0` on arm64 and `13.0` on x86_64 (override
+with `VERGE_MACOS_DEPLOYMENT_TARGET`). The prebuilt Mihomo and verge-tapd
+executables may carry older Mach-O minimums; Info.plist records the bundle's
+minimum macOS version.
 
 References: [setup](https://gpui-kit.com/docs/getting-started),
 [assets](https://gpui-kit.com/docs/assets),
