@@ -25,8 +25,11 @@ use super::ArtifactFetcher;
 /// GitHub Releases 最新 release 的 API 地址（发布仓库 zzzgydi/verge）。
 #[cfg(test)]
 pub const APP_RELEASE_API_URL: &str = "https://api.github.com/repos/zzzgydi/verge/releases/latest";
-/// macOS arm64 更新资产名（zip 内含顶层 `Verge.app`）。
+/// macOS 更新资产名（zip 内含顶层 `Verge.app`），按编译架构选择。
+#[cfg(target_arch = "aarch64")]
 pub const APP_ASSET_NAME: &str = "Verge-macos-arm64.zip";
+#[cfg(target_arch = "x86_64")]
+pub const APP_ASSET_NAME: &str = "Verge-macos-x86_64.zip";
 /// zip 内目标 bundle 名。
 pub const APP_BUNDLE_NAME: &str = "Verge.app";
 /// bundle 主可执行名（与 `CFBundleExecutable` 一致）。

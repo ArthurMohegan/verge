@@ -52,7 +52,7 @@ class SignUpdateTests(unittest.TestCase):
         return result.stderr
 
     def test_signs_final_assets_for_each_channel(self):
-        names = [MAC, "Verge-windows-arm64-setup.exe", "Verge-linux-x86_64.tar.gz"]
+        names = [MAC, "Verge-macos-x86_64.zip", "Verge-windows-arm64-setup.exe", "Verge-linux-x86_64.tar.gz"]
         for name in names:
             (self.directory / name).write_bytes(name.encode())
             (self.directory / (name + ".sha256")).write_text("ignored")

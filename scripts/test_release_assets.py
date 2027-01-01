@@ -37,7 +37,7 @@ class ReleaseAssetsTests(unittest.TestCase):
     def test_core_excludes_optional_and_unknown_files(self):
         (self.source / "beta.json").write_text("unexpected")
         release.collect_core(self.source, self.destination)
-        self.assertEqual(len(list(self.destination.iterdir())), 16)
+        self.assertEqual(len(list(self.destination.iterdir())), 2 * len(release.CORE))
         self.assertFalse((self.destination / "beta.json").exists())
 
     def test_required_installer_missing(self):
