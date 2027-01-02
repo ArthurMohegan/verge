@@ -41,8 +41,10 @@ def verify_layout(volume):
 def build(bundle, image):
     # The 144 DPI background is a 640 x 380 point canvas. Its arrow is at y=185.
     # Do not hide the app extension via FinderInfo. It invalidates strict code signing.
+    # UDBZ (bzip2) is slower to create but keeps the installer compact enough
+    # for browser-based release uploads on every supported macOS version.
     build_dmg(str(image), "Verge", settings={
-        "format": "UDZO",
+        "format": "UDBZ",
         "files": [str(bundle)],
         "symlinks": {"Applications": "/Applications"},
         "background": str(BACKGROUND),
