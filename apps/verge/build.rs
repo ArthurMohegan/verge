@@ -52,6 +52,14 @@ fn main() {
     );
     println!("cargo:rustc-env=VERGE_BUILD_CHANNEL={channel}");
 
+    println!("cargo:rerun-if-env-changed=VERGE_CORE_FLAVOR");
+    let core_flavor = std::env::var("VERGE_CORE_FLAVOR").unwrap_or_else(|_| "standard".into());
+    assert!(
+        matches!(core_flavor.as_str(), "standard" | "smart"),
+        "VERGE_CORE_FLAVOR must be standard or smart"
+    );
+    println!("cargo:rustc-env=VERGE_MIHOMO_FLAVOR={core_flavor}");
+
     let manifest_dir = PathBuf::from(env::var("CARGO_MANIFEST_DIR").unwrap());
     let helper_version = read_helper_version(&manifest_dir);
     println!("cargo:rustc-env=VERGE_HELPER_VERSION={helper_version}");

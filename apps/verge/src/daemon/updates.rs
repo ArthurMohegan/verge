@@ -173,6 +173,17 @@ impl Check {
             Self::Tap(version) => crate::tap::sidecar::check_tap_core_update(version.as_deref()),
             Self::Mihomo(path, proxy) => {
                 let current = SidecarManifest::load(&path)?;
+                if crate::mihomo::is_smart_flavor() {
+                    // The Smart core is pinned at build time and follows vernesong/mihomo
+                    // Alpha releases; the official MetaCubeX update channel does not apply.
+                    return Ok(Some(AppUpdateStatus {
+                        current_version: Some(current.version.clone()),
+                        latest_version: current.version,
+                        update_available: false,
+                        asset_url: String::new(),
+                        release_notes: None,
+                    }));
+                }
                 check_mihomo(&mut pin_fetcher(proxy)?, current.version).map(Some)
             }
         }
@@ -237,6 +248,12 @@ pub(super) fn stage_mihomo(
     version: &str,
     proxy: Option<String>,
 ) -> Result<Candidate, AppError> {
+    if crate::mihomo::is_smart_flavor() {
+        return Err(AppError::new(
+            ErrorCode::Conflict,
+            "The bundled Smart core cannot be replaced by the official Mihomo core",
+        ));
+    }
     let current = SidecarManifest::load(&config.manifest)?;
     let bytes = pin_fetcher(proxy.clone())?.fetch(PIN_URL)?;
     let pin = confirmed_pin(&bytes, &current.version, version)?;

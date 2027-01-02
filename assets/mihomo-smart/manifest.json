@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "version": "alpha-smart-ff00ee3",
+  "release_url": "https://github.com/vernesong/mihomo/releases/tag/Prerelease-Alpha",
+  "targets": {
+    "x86_64-apple-darwin": {
+      "asset": "mihomo-darwin-amd64-v2-go120-alpha-smart-ff00ee3.gz",
+      "download_url": "https://github.com/vernesong/mihomo/releases/download/Prerelease-Alpha/mihomo-darwin-amd64-v2-go120-alpha-smart-ff00ee3.gz",
+      "archive_sha256": "c7b8fd83abec571d5d840a596bb4c3b1f13e4ba6115c7447e8982b575eeda43e",
+      "executable_sha256": "76b8b33f61089aa829c2bc7cb8426edd594d2e794a4def17dc9fcc3072a3180d"
+    }
+  }
+}

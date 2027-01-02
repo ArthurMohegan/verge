@@ -1,6 +1,6 @@
 SHELL := /bin/sh
 
-.PHONY: dev dev-build dev-stop mihomo mihomo-check mihomo-upgrade tapd tapd-check tapd-upgrade test-tap-e2e release release-run release-size
+.PHONY: dev dev-build dev-stop mihomo mihomo-check mihomo-upgrade tapd tapd-check tapd-upgrade test-tap-e2e release release-smart release-run release-size
 
 dev:
 	@./scripts/dev.sh
@@ -40,6 +40,10 @@ tapd-upgrade:
 release:
 	@./apps/verge/scripts/build-macos-app.sh
 	@$(MAKE) --no-print-directory release-size
+
+# Smart-core variant (vernesong/mihomo Alpha with Smart proxy groups).
+release-smart:
+	@VERGE_CORE_FLAVOR=smart ./apps/verge/scripts/build-macos-app.sh
 
 # Quit any existing Verge daemon first; VERGE_DATA_DIR can isolate test data.
 release-run: release

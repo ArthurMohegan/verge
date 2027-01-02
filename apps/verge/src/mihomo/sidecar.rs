@@ -12,6 +12,14 @@ pub const SIDECAR_BINARY_NAME: &str = "verge-mihomo.exe";
 #[cfg(not(windows))]
 pub const SIDECAR_BINARY_NAME: &str = "verge-mihomo";
 
+/// Core flavor selected at compile time: `standard` (MetaCubeX Mihomo) or
+/// `smart` (vernesong/mihomo Alpha build with Smart proxy groups).
+pub const MIHOMO_FLAVOR: &str = env!("VERGE_MIHOMO_FLAVOR");
+
+pub fn is_smart_flavor() -> bool {
+    MIHOMO_FLAVOR == "smart"
+}
+
 pub fn managed_sidecar_path(data_dir: &Path) -> PathBuf {
     crate::config::DataPaths::new(data_dir)
         .bin_dir()
@@ -201,13 +209,15 @@ impl SidecarManifest {
                 "Mihomo manifest has no version or targets",
             ));
         }
+        let release_prefix = if is_smart_flavor() {
+            "https://github.com/vernesong/mihomo/releases/"
+        } else {
+            "https://github.com/MetaCubeX/mihomo/releases/"
+        };
         for target in self.targets.values() {
             validate_sha256(&target.archive_sha256)?;
             validate_sha256(&target.executable_sha256)?;
-            if !target
-                .download_url
-                .starts_with("https://github.com/MetaCubeX/mihomo/releases/")
-            {
+            if !target.download_url.starts_with(release_prefix) {
                 return Err(AppError::new(
                     ErrorCode::CoreUnavailable,
                     "Mihomo asset URL is not an official GitHub release URL",

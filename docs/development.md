@@ -95,6 +95,22 @@ The build writes these files to `dist/` or `$VERGE_DIST_DIR`. `<arch>` is `arm64
 - `Verge-macos-<arch>.dmg` & `.sha256` — Drag-to-install DMG with the same Finder layout locally and in CI. The first build installs hash-pinned Python wheels from `scripts/dmg-requirements.txt` into `.cache/`. Packaging mounts the image read-only to verify the background, icon positions, Applications link and app contents.
 - `Verge-macos-<arch>.zip` & `.sha256` — In-app updater archive
 
+### Smart core variant (`standard` / `smart`)
+
+Set `VERGE_CORE_FLAVOR=smart` (or run `make release-smart`) to bundle the
+vernesong/mihomo Alpha core with Smart proxy-group support instead of the
+standard MetaCubeX Mihomo core. The Smart build reads its pinned manifest from
+`assets/mihomo-smart/manifest.json`, uses `.cache/mihomo-smart/` for the core
+cache, embeds the Smart manifest in `Verge.app`, and writes artifacts with a
+`-smart` suffix (`Verge-macos-<arch>-smart.dmg` / `.zip`). The bundled Smart
+core follows the vernesong release channel and is not replaced by the official
+MetaCubeX core updater.
+
+Build the pinned Intel Smart core (vernesong/mihomo `ff00ee3`, Go 1.26) and
+place it at `.cache/mihomo-smart/x86_64-apple-darwin/verge-mihomo` before
+running the smart build; the manifest pins its SHA-256. Currently only
+`x86_64-apple-darwin` is pinned in the Smart manifest.
+
 To sign locally with an installed Developer ID identity, set `VERGE_CODESIGN_IDENTITY` for the build.
 
 ```bash

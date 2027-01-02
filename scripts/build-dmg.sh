@@ -58,7 +58,12 @@ case "$arch_tag" in
     arm64|x86_64) ;;
     *) echo "Unsupported macOS architecture: $arch_tag" >&2; exit 1 ;;
 esac
-name="Verge-macos-$arch_tag.dmg"
+artifact_suffix=${VERGE_ARTIFACT_SUFFIX:-}
+case "$artifact_suffix" in
+    ""|-smart) ;;
+    *) echo "Unsupported artifact suffix: $artifact_suffix" >&2; exit 1 ;;
+esac
+name="Verge-macos-$arch_tag$artifact_suffix.dmg"
 PYTHONPATH="$deps" "$python" -B "$script_dir/dmg.py" "$bundle" "$staging/$name"
 mv "$staging/$name" "$dist_dir/$name"
 (cd "$dist_dir" && shasum -a 256 "$name" > "$name.sha256")

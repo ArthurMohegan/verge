@@ -25,17 +25,36 @@ esac
 deployment_target=${VERGE_MACOS_DEPLOYMENT_TARGET:-$default_deployment_target}
 export MACOSX_DEPLOYMENT_TARGET="$deployment_target"
 
+core_flavor=${VERGE_CORE_FLAVOR:-standard}
+case "$core_flavor" in
+    standard)
+        manifest="$repo_dir/assets/mihomo/manifest.json"
+        mihomo_cache_dir="$repo_dir/.cache/mihomo"
+        artifact_suffix=""
+        ;;
+    smart)
+        manifest="$repo_dir/assets/mihomo-smart/manifest.json"
+        mihomo_cache_dir="$repo_dir/.cache/mihomo-smart"
+        artifact_suffix="-smart"
+        ;;
+    *)
+        echo "VERGE_CORE_FLAVOR must be standard or smart; found $core_flavor" >&2
+        exit 1
+        ;;
+esac
+
 case "$dist_dir" in
     /*) ;;
     *) echo "VERGE_DIST_DIR must be an absolute path" >&2; exit 1 ;;
 esac
 
-python3 "$repo_dir/scripts/mihomo-release.py" check
-mihomo_bin=$("$repo_dir/scripts/ensure-mihomo.sh")
+if [ "$core_flavor" = "standard" ]; then
+    python3 "$repo_dir/scripts/mihomo-release.py" check
+fi
+mihomo_bin=$(VERGE_MIHOMO_MANIFEST="$manifest" VERGE_MIHOMO_CACHE_DIR="$mihomo_cache_dir" "$repo_dir/scripts/ensure-mihomo.sh")
 python3 "$repo_dir/scripts/tap-release.py" check
 tapd_bin=$("$repo_dir/scripts/ensure-tapd.sh" --platform "$tap_platform")
 
-manifest="$repo_dir/assets/mihomo/manifest.json"
 expected=$(/usr/bin/plutil -extract "targets.$rust_target.executable_sha256" raw "$manifest")
 actual=$(/usr/bin/shasum -a 256 "$mihomo_bin" | /usr/bin/awk '{print $1}')
 if [ "$actual" != "$expected" ]; then
@@ -48,7 +67,7 @@ if [ -n "$rust_toolchain" ]; then
     export RUSTUP_TOOLCHAIN="$rust_toolchain"
 fi
 
-VERGE_BUILD_CHANNEL=stable cargo build --manifest-path "$repo_dir/Cargo.toml" -p verge --bin verge-gpui --release --locked
+VERGE_BUILD_CHANNEL=stable VERGE_CORE_FLAVOR="$core_flavor" cargo build --manifest-path "$repo_dir/Cargo.toml" -p verge --bin verge-gpui --release --locked
 cargo build --manifest-path "$repo_dir/Cargo.toml" -p verge-helper --release --locked
 # Resolve Cargo's actual output directory, including CARGO_TARGET_DIR overrides.
 target_dir=$(cargo metadata --manifest-path "$repo_dir/Cargo.toml" --no-deps --format-version 1 | python3 -c 'import json, sys; print(json.load(sys.stdin)["target_directory"])')
@@ -130,11 +149,12 @@ if [ "$actual" != "$expected" ]; then
     exit 1
 fi
 
-archive="$dist_dir/Verge-macos-$target_arch.zip"
+archive_name="Verge-macos-$target_arch$artifact_suffix"
+archive="$dist_dir/$archive_name.zip"
 /bin/rm -f "$archive"
 /usr/bin/ditto -c -k --sequesterRsrc --keepParent "$bundle" "$archive"
-(cd "$dist_dir" && /usr/bin/shasum -a 256 "Verge-macos-$target_arch.zip" > "Verge-macos-$target_arch.zip.sha256")
+(cd "$dist_dir" && /usr/bin/shasum -a 256 "$archive_name.zip" > "$archive_name.zip.sha256")
 
 echo "$bundle"
 echo "$archive"
-VERGE_DIST_DIR="$dist_dir" VERGE_ARCH_TAG="$target_arch" "$repo_dir/scripts/build-dmg.sh"
+VERGE_DIST_DIR="$dist_dir" VERGE_ARCH_TAG="$target_arch" VERGE_ARTIFACT_SUFFIX="$artifact_suffix" "$repo_dir/scripts/build-dmg.sh"
