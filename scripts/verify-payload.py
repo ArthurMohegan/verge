@@ -3,6 +3,7 @@
 
 import hashlib
 import json
+import os
 from pathlib import Path
 import sys
 
@@ -19,8 +20,16 @@ if __name__ == "__main__":
     stage, target = Path(sys.argv[1]), sys.argv[2]
     suffix = ".exe" if "windows" in target else ""
     assets = Path(__file__).resolve().parents[1] / "assets"
+    flavor = os.environ.get("VERGE_CORE_FLAVOR", "standard")
+    if flavor not in ("standard", "smart"):
+        sys.exit(f"Unsupported VERGE_CORE_FLAVOR: {flavor}")
+    expected_mihomo_manifest = assets / ("mihomo-smart" if flavor == "smart" else "mihomo") / "manifest.json"
+    staged_mihomo_manifest = stage / "sidecar" / "manifest.json"
+    if staged_mihomo_manifest.read_bytes() != expected_mihomo_manifest.read_bytes():
+        sys.exit(f"sidecar/manifest.json does not match the {flavor} Mihomo manifest")
     for project, name in (("mihomo", "sidecar/verge-mihomo"), ("tap", "bin/verge-tapd")):
-        manifest = json.loads((assets / project / "manifest.json").read_bytes())
+        manifest_path = staged_mihomo_manifest if project == "mihomo" else assets / project / "manifest.json"
+        manifest = json.loads(manifest_path.read_bytes())
         expected = manifest["targets"][target]["executable_sha256"]
         if digest(stage / (name + suffix)) != expected:
             sys.exit(f"{name} does not match its pinned SHA-256 for {target}")

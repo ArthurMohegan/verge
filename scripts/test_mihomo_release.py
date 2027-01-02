@@ -90,6 +90,25 @@ class ReleaseTests(unittest.TestCase):
             self.assertEqual(len(entry["executable_sha256"]), 64)
             self.assertNotEqual(entry["archive_sha256"], entry["executable_sha256"])
 
+    def test_repo_smart_manifest_has_valid_pinned_targets(self):
+        manifest_path = Path(__file__).resolve().parent.parent / "assets/mihomo-smart/manifest.json"
+        manifest = json.loads(manifest_path.read_text())
+        self.assertEqual(manifest["schema_version"], 1)
+        self.assertEqual(manifest["version"], "alpha-smart-ff00ee3")
+        self.assertEqual(
+            manifest["release_url"],
+            "https://github.com/vernesong/mihomo/releases/tag/Prerelease-Alpha",
+        )
+        for target in ("x86_64-apple-darwin", "x86_64-pc-windows-msvc"):
+            entry = manifest["targets"][target]
+            self.assertTrue(entry["download_url"].startswith(
+                "https://github.com/vernesong/mihomo/releases/download/Prerelease-Alpha/"
+            ))
+            self.assertTrue(entry["download_url"].endswith("/" + entry["asset"]))
+            self.assertEqual(len(entry["archive_sha256"]), 64)
+            self.assertEqual(len(entry["executable_sha256"]), 64)
+            self.assertNotEqual(entry["archive_sha256"], entry["executable_sha256"])
+
     def test_platform_alias_resolution(self):
         self.assertEqual(release.resolve_target("darwin-arm64"), "aarch64-apple-darwin")
         self.assertEqual(release.resolve_target("darwin-amd64"), "x86_64-apple-darwin")

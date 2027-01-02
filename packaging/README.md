@@ -12,6 +12,15 @@ Use a native MSVC Rust toolchain, Python 3 and Inno Setup 6.3 or newer with `ISC
 
 The ZIP and Setup contain the same binaries for the selected architecture. Setup defaults to `%LOCALAPPDATA%\Programs\Verge` and adds a Start menu shortcut. It does not install a privileged service or delete user data. The application requests authorization separately for the helper. Uninstall removes the Verge login command and its startup approval only if the command points to this installation.
 
+Set `VERGE_CORE_FLAVOR=smart` to build the Smart core variant from `assets/mihomo-smart/manifest.json`:
+
+```powershell
+$env:VERGE_CORE_FLAVOR = 'smart'
+./scripts/build-windows-release.ps1
+```
+
+The Smart build writes `Verge-windows-<arch>-smart.zip` and `Verge-windows-<arch>-smart-setup.exe` (with matching `.sha256` files) and bundles the pinned vernesong/mihomo Alpha core with `type: smart` proxy-group support. The official MetaCubeX core updater does not replace the bundled Smart core.
+
 The Windows SDK resource compiler embeds VERSIONINFO in the desktop client and helper, plus the multi-size application icon (`assets/icons/icon.ico`) in `verge-gpui.exe`. Both files and Setup use the full Verge release version from `apps/verge/Cargo.toml` as ProductVersion. The fourth component of the numeric version uses 1000 + N for beta, 2000 + N for RC and 3000 for a stable release. The helper still reports its own service version at runtime. The packaging script checks product identity, file description, version, original filename and the embedded icon resource before writing final checksums.
 
 Version resources do not sign a binary. Follow the [Code signing policy](../docs/code-signing.md). When introducing Authenticode, sign the app and helper before computing the helper digest and creating the archives. Sign Setup before generating distribution checksums and the update manifest. Preserve pinned upstream binaries.

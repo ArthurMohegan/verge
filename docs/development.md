@@ -97,19 +97,24 @@ The build writes these files to `dist/` or `$VERGE_DIST_DIR`. `<arch>` is `arm64
 
 ### Smart core variant (`standard` / `smart`)
 
-Set `VERGE_CORE_FLAVOR=smart` (or run `make release-smart`) to bundle the
-vernesong/mihomo Alpha core with Smart proxy-group support instead of the
+Set `VERGE_CORE_FLAVOR=smart` (or run `make release-smart` on macOS) to bundle
+the vernesong/mihomo Alpha core with Smart proxy-group support instead of the
 standard MetaCubeX Mihomo core. The Smart build reads its pinned manifest from
 `assets/mihomo-smart/manifest.json`, uses `.cache/mihomo-smart/` for the core
-cache, embeds the Smart manifest in `Verge.app`, and writes artifacts with a
-`-smart` suffix (`Verge-macos-<arch>-smart.dmg` / `.zip`). The bundled Smart
-core follows the vernesong release channel and is not replaced by the official
-MetaCubeX core updater.
+cache, embeds the Smart manifest in the package `sidecar/manifest.json`, and
+writes artifacts with a `-smart` suffix. The bundled Smart core follows the
+vernesong release channel and is not replaced by the official MetaCubeX core
+updater.
 
-Build the pinned Intel Smart core (vernesong/mihomo `ff00ee3`, Go 1.26) and
-place it at `.cache/mihomo-smart/x86_64-apple-darwin/verge-mihomo` before
-running the smart build; the manifest pins its SHA-256. Currently only
-`x86_64-apple-darwin` is pinned in the Smart manifest.
+The manifest pins `x86_64-apple-darwin` and `x86_64-pc-windows-msvc` cores
+(vernesong/mihomo `alpha-smart-ff00ee3`). `mihomo-release.py fetch` downloads
+and verifies the pinned archive and executable automatically; build scripts
+reuse `.cache/mihomo-smart/` when the digest matches.
+
+- macOS: `make release-smart` writes `Verge-macos-<arch>-smart.dmg` and `.zip`.
+- Windows: set `VERGE_CORE_FLAVOR=smart` before
+  `./scripts/build-windows-release.ps1` to write
+  `Verge-windows-<arch>-smart.zip` and `Verge-windows-<arch>-smart-setup.exe`.
 
 To sign locally with an installed Developer ID identity, set `VERGE_CODESIGN_IDENTITY` for the build.
 

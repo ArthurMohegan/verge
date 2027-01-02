@@ -10,9 +10,23 @@ $DistDir = if ($env:VERGE_DIST_DIR) { $env:VERGE_DIST_DIR } else { Join-Path $Re
 if (-not $Target) {
     $Target = (rustc -vV | Select-String '^host: (.+)$').Matches[0].Groups[1].Value
 }
+$CoreFlavor = if ($env:VERGE_CORE_FLAVOR) { $env:VERGE_CORE_FLAVOR } else { 'standard' }
+switch ($CoreFlavor) {
+    'standard' {
+        $MihomoManifest = Join-Path $RepoDir 'assets\mihomo\manifest.json'
+        $MihomoCacheDir = Join-Path $RepoDir '.cache\mihomo'
+        $ArtifactSuffix = ''
+    }
+    'smart' {
+        $MihomoManifest = Join-Path $RepoDir 'assets\mihomo-smart\manifest.json'
+        $MihomoCacheDir = Join-Path $RepoDir '.cache\mihomo-smart'
+        $ArtifactSuffix = '-smart'
+    }
+    default { throw "VERGE_CORE_FLAVOR must be standard or smart; found $CoreFlavor" }
+}
 switch ($Target) {
-    'x86_64-pc-windows-msvc' { $StageName = 'Verge-windows-x86_64'; $Machine = 0x8664; $SetupArch = 'x64os' }
-    'aarch64-pc-windows-msvc' { $StageName = 'Verge-windows-arm64'; $Machine = 0xAA64; $SetupArch = 'arm64' }
+    'x86_64-pc-windows-msvc' { $StageName = "Verge-windows-x86_64$ArtifactSuffix"; $Machine = 0x8664; $SetupArch = 'x64os' }
+    'aarch64-pc-windows-msvc' { $StageName = "Verge-windows-arm64$ArtifactSuffix"; $Machine = 0xAA64; $SetupArch = 'arm64' }
     default { throw "Unsupported Windows target: $Target" }
 }
 $StageDir = Join-Path $DistDir $StageName
@@ -46,9 +60,10 @@ $PythonCmd = if (Get-Command python -ErrorAction SilentlyContinue) {
     throw 'Python 3 is required to fetch and verify the pinned Mihomo sidecar.'
 }
 
-$MihomoBin = (& $PythonCmd (Join-Path $RepoDir 'scripts\mihomo-release.py') fetch --platform $Target | Select-Object -Last 1).Trim()
+$env:VERGE_MIHOMO_CACHE_DIR = $MihomoCacheDir
+$MihomoBin = (& $PythonCmd (Join-Path $RepoDir 'scripts\mihomo-release.py') fetch --platform $Target --manifest $MihomoManifest | Select-Object -Last 1).Trim()
 if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $MihomoBin -PathType Leaf)) {
-    throw "Failed to fetch verified Mihomo sidecar for $Target."
+    throw "Failed to fetch verified Mihomo sidecar for $Target ($CoreFlavor)."
 }
 
 $TapdOutput = @(& $PythonCmd (Join-Path $RepoDir 'scripts\tap-release.py') fetch --platform $Target)
@@ -58,6 +73,7 @@ if ($LASTEXITCODE -ne 0) {
 $TapdBin = if ($TapdOutput.Count -gt 0) { ($TapdOutput | Select-Object -Last 1).Trim() } else { '' }
 
 $env:VERGE_BUILD_CHANNEL = 'stable'
+$env:VERGE_CORE_FLAVOR = $CoreFlavor
 & cargo build `
     --manifest-path (Join-Path $RepoDir 'Cargo.toml') `
     --target $Target `
@@ -104,7 +120,7 @@ New-Item -ItemType Directory -Path $HelperDir -Force | Out-Null
 $StagedHelper = Join-Path $HelperDir 'verge-helper.exe'
 Copy-Item -LiteralPath $HelperBinaryPath -Destination $StagedHelper
 Copy-Item -LiteralPath $MihomoBin -Destination (Join-Path $SidecarDir 'verge-mihomo.exe')
-Copy-Item -LiteralPath (Join-Path $RepoDir 'assets\mihomo\manifest.json') -Destination (Join-Path $SidecarDir 'manifest.json')
+Copy-Item -LiteralPath $MihomoManifest -Destination (Join-Path $SidecarDir 'manifest.json')
 if (-not $TapdBin -or -not (Test-Path -LiteralPath $TapdBin -PathType Leaf)) {
     throw "Resolved verge-tapd sidecar not found: $TapdBin"
 }

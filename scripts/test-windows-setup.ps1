@@ -1,7 +1,11 @@
 # Run only on a fresh CI runner. Never upgrade or remove an existing user installation.
-param([Parameter(Mandatory)][ValidateSet('x86_64', 'arm64')][string]$Arch)
+param(
+    [Parameter(Mandatory)][ValidateSet('x86_64', 'arm64')][string]$Arch,
+    [ValidateSet('standard', 'smart')][string]$Flavor = 'standard'
+)
 $ErrorActionPreference = 'Stop'
-$Name = "Verge-windows-$Arch"
+$Suffix = if ($Flavor -eq 'smart') { '-smart' } else { '' }
+$Name = "Verge-windows-$Arch$Suffix"
 $Setup = (Resolve-Path "dist\$Name-setup.exe").Path
 $App = Join-Path $env:LOCALAPPDATA 'Programs\Verge'
 if (-not $env:GITHUB_ACTIONS -or (Test-Path -LiteralPath $App)) { throw 'Expected a clean runner' }

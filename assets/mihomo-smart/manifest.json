@@ -8,6 +8,12 @@
       "download_url": "https://github.com/vernesong/mihomo/releases/download/Prerelease-Alpha/mihomo-darwin-amd64-v2-go120-alpha-smart-ff00ee3.gz",
       "archive_sha256": "c7b8fd83abec571d5d840a596bb4c3b1f13e4ba6115c7447e8982b575eeda43e",
       "executable_sha256": "76b8b33f61089aa829c2bc7cb8426edd594d2e794a4def17dc9fcc3072a3180d"
+    },
+    "x86_64-pc-windows-msvc": {
+      "asset": "mihomo-windows-amd64-v2-go120-alpha-smart-ff00ee3.zip",
+      "download_url": "https://github.com/vernesong/mihomo/releases/download/Prerelease-Alpha/mihomo-windows-amd64-v2-go120-alpha-smart-ff00ee3.zip",
+      "archive_sha256": "a022fb955d15e5935b7bec1eb81d4e0436129cb398c07c6bf2437ef07c5f599a",
+      "executable_sha256": "00e45b971d39f7c470bf8e949617bfe040ccdc20fca4b4c1aaec0cd446d01ee5"
     }
   }
 }
